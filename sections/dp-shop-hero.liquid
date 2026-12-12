@@ -1,0 +1,1140 @@
+{{ 'dp-shop-hero.css' | asset_url | stylesheet_tag }}
+
+{%- assign featured = section.settings.featured_product -%}
+{%- if featured == blank -%}
+  {%- assign featured = all_products['gunda-keri-pickle-lasode-ka-achar-gujarati'] -%}
+{%- endif -%}
+
+{%- liquid
+  assign auto_festival = section.settings.auto_festival_countdown
+  if auto_festival == nil
+    assign auto_festival = true
+  endif
+  assign hero_badge = section.settings.badge
+  assign countdown_end = section.settings.countdown_end
+  assign show_countdown = section.settings.show_countdown
+-%}
+{%- if auto_festival -%}
+  {%- include 'dp-next-festival' -%}
+  {%- if dp_festival_found -%}
+    {%- assign countdown_end = dp_festival_ends_iso -%}
+    {%- assign hero_badge = dp_festival_name | upcase | append: ' SALE · UP TO 26% OFF' -%}
+  {%- else -%}
+    {%- assign show_countdown = false -%}
+  {%- endif -%}
+{%- endif -%}
+{%- comment -%} Hide timer if manual end is already past {%- endcomment -%}
+{%- if show_countdown and countdown_end != blank -%}
+  {%- assign cd_check_s = countdown_end | date: '%s' | plus: 0 -%}
+  {%- assign now_s = 'now' | date: '%s' | plus: 0 -%}
+  {%- if cd_check_s <= now_s -%}
+    {%- assign show_countdown = false -%}
+  {%- endif -%}
+{%- endif -%}
+
+{%- assign gift_on = false -%}
+{%- if settings.enable_gift_offer and section.settings.enable_gift_offer -%}
+  {%- assign gift_on = true -%}
+{%- endif -%}
+
+{%- assign m1 = section.settings.m1_val | default: settings.smart_milestone_1_val | default: 599 -%}
+{%- assign m2 = section.settings.m2_val | default: settings.smart_milestone_2_val | default: 749 -%}
+{%- assign m3 = section.settings.m3_val | default: settings.smart_milestone_3_val | default: 1800 -%}
+{%- assign m4 = section.settings.m4_val | default: settings.smart_milestone_4_val | default: 3000 -%}
+{%- assign l1 = section.settings.m1_lbl | default: settings.smart_milestone_1_lbl | default: 'FREE ship' -%}
+{%- assign l2 = section.settings.m2_lbl | default: settings.smart_milestone_2_lbl | default: '10% OFF' -%}
+{%- assign l3 = section.settings.m3_lbl | default: settings.smart_milestone_3_lbl | default: '1 FREE 100 g' -%}
+{%- assign l4 = section.settings.m4_lbl | default: settings.smart_milestone_4_lbl | default: '2 FREE 100 g' -%}
+{%- assign gift_box_text = section.settings.gift_offer_box_text | default: settings.gift_offer_box_text -%}
+{%- if gift_box_text == blank -%}
+  {%- assign gift_box_text = '₹1,800+ = 1 FREE 100 g pickle · ₹3,000+ = 2 FREE' -%}
+{%- endif -%}
+
+{%- assign cart_total_rupees = 0 -%}
+{%- for item in cart.items -%}
+  {%- assign gift_prop = item.properties['_gift'] -%}
+  {%- unless gift_prop == 'tier' -%}
+    {%- if settings.count_after_discount -%}
+      {%- assign cart_total_rupees = cart_total_rupees | plus: item.final_line_price -%}
+    {%- else -%}
+      {%- assign cart_total_rupees = cart_total_rupees | plus: item.original_line_price -%}
+    {%- endif -%}
+  {%- endunless -%}
+{%- endfor -%}
+{%- assign cart_total_rupees = cart_total_rupees | divided_by: 100 -%}
+
+{%- assign default_variant = featured.selected_or_first_available_variant -%}
+{%- if featured != blank -%}
+  {%- for v in featured.variants -%}
+    {%- if v.title contains '250' -%}
+      {%- assign default_variant = v -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+
+<section
+  id="dp-shop-hero-{{ section.id }}"
+  class="dp-shop-hero"
+  data-dp-shop-hero
+  data-section-id="{{ section.id }}"
+  {% if section.settings.bg_image != blank %}
+    style="--dpsh-bg: url({{ section.settings.bg_image | image_url: width: 2000 }});"
+  {% endif %}
+>
+  <div
+    class="dp-shop-hero__bg"
+    {% if section.settings.bg_image != blank %}
+      style="background-image: linear-gradient(160deg, rgba(26,8,12,.72), rgba(60,12,18,.55)), var(--dpsh-bg); background-size: cover; background-position: center;"
+    {% endif %}
+  ></div>
+  <div class="dp-shop-hero__garland" aria-hidden="true"></div>
+
+  <div class="dp-shop-hero__inner">
+    <div class="dp-shop-hero__copy">
+      {%- if hero_badge != blank -%}
+        <span class="dp-shop-hero__badge">{{ hero_badge | escape }}</span>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <h1 class="dp-shop-hero__title">{{ section.settings.heading | escape }}</h1>
+      {%- endif -%}
+
+      {%- if section.settings.subheading != blank -%}
+        <p class="dp-shop-hero__sub">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+
+      {%- if show_countdown and countdown_end != blank -%}
+        <div class="dp-shop-hero__countdown" data-dpsh-countdown data-ends="{{ countdown_end | escape }}" data-dp-festival="{{ dp_festival_name | default: '' | escape }}">
+          <span class="dp-shop-hero__countdown-label">{{ section.settings.countdown_label | default: 'SALE ENDS IN' | escape }}</span>
+          <div class="dp-shop-hero__countdown-grid">
+            <div class="dp-shop-hero__cd"><span class="dp-shop-hero__cd-num" data-d>00</span><span class="dp-shop-hero__cd-lbl">DAYS</span></div>
+            <div class="dp-shop-hero__cd"><span class="dp-shop-hero__cd-num" data-h>00</span><span class="dp-shop-hero__cd-lbl">HRS</span></div>
+            <div class="dp-shop-hero__cd"><span class="dp-shop-hero__cd-num" data-m>00</span><span class="dp-shop-hero__cd-lbl">MIN</span></div>
+            <div class="dp-shop-hero__cd"><span class="dp-shop-hero__cd-num" data-s>00</span><span class="dp-shop-hero__cd-lbl">SEC</span></div>
+          </div>
+        </div>
+      {%- endif -%}
+
+      <div class="dp-shop-hero__ctas">
+        {%- if section.settings.cta1_label != blank -%}
+          <a class="dp-shop-hero__btn dp-shop-hero__btn--primary" href="{{ section.settings.cta1_link | default: '/collections/all' }}">{{ section.settings.cta1_label | escape }}</a>
+        {%- endif -%}
+        {%- if section.settings.cta2_label != blank -%}
+          <a class="dp-shop-hero__btn dp-shop-hero__btn--ghost" href="{{ section.settings.cta2_link | default: '/collections/all' }}">{{ section.settings.cta2_label | escape }}</a>
+        {%- endif -%}
+      </div>
+
+      <div class="dp-shop-hero__trust">
+        {%- if section.settings.trust_1 != blank -%}<span><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.2 11.4 2.8 8l1.2-1.2 2.2 2.2 5-5L12.4 5z"/></svg>{{ section.settings.trust_1 | escape }}</span>{%- endif -%}
+        {%- if section.settings.trust_2 != blank -%}<span><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.2 11.4 2.8 8l1.2-1.2 2.2 2.2 5-5L12.4 5z"/></svg>{{ section.settings.trust_2 | escape }}</span>{%- endif -%}
+        {%- if section.settings.trust_3 != blank -%}<span><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.2 11.4 2.8 8l1.2-1.2 2.2 2.2 5-5L12.4 5z"/></svg>{{ section.settings.trust_3 | escape }}</span>{%- endif -%}
+        {%- if section.settings.trust_4 != blank -%}<span><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.2 11.4 2.8 8l1.2-1.2 2.2 2.2 5-5L12.4 5z"/></svg>{{ section.settings.trust_4 | escape }}</span>{%- endif -%}
+      </div>
+
+      {%- if gift_on and gift_box_text != blank -%}
+        <div class="dp-shop-hero__gift-box">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="10" width="18" height="11" rx="1"/><path d="M12 10V21M3 13h18M7.5 10c0-2 1.5-3.5 3.5-3.5S14 6.5 14 8.2C14 6.5 15.5 5 17.5 5S21 6.8 21 9"/></svg>
+          <span>{{ gift_box_text | escape }}</span>
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if featured != blank -%}
+      {%- liquid
+        assign rotate_on = section.settings.auto_rotate_products
+        assign rotate_ms = section.settings.rotate_seconds | default: 10 | times: 1000
+        if rotate_ms < 5000
+          assign rotate_ms = 10000
+        endif
+        assign rotate_coll = section.settings.rotate_collection
+      -%}
+      <script type="application/json" data-dpsh-rotate>
+        [
+        {%- assign rotate_first = true -%}
+        {%- if rotate_coll != blank -%}
+          {%- for rp in rotate_coll.products limit: 12 -%}
+            {%- assign rdv = rp.selected_or_first_available_variant -%}
+            {%- for rv in rp.variants -%}
+              {%- if rv.available and rv.title contains '250' -%}
+                {%- assign rdv = rv -%}
+                {%- break -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- unless rotate_first -%},{%- endunless -%}
+            {%- assign rotate_first = false -%}
+            {
+              "handle": {{ rp.handle | json }},
+              "name": {{ rp.title | split: '|' | first | strip | json }},
+              "badge": {{ section.settings.product_badge | json }},
+              "rating": {{ section.settings.rating_text | json }},
+              "image": {% if rp.featured_image %}{{ rp.featured_image | image_url: width: 240 | json }}{% else %}null{% endif %},
+              "url": {{ rp.url | json }},
+              "variants": [
+                {%- for rv in rp.variants -%}
+                  {%- unless forloop.first -%},{%- endunless -%}
+                  {
+                    "id": {{ rv.id }},
+                    "title": {{ rv.title | json }},
+                    "price": {{ rv.price }},
+                    "compare": {{ rv.compare_at_price | default: 0 }},
+                    "available": {{ rv.available | json }},
+                    "prefer": {% if rv.title contains '250' %}true{% else %}false{% endif %}
+                  }
+                {%- endfor -%}
+              ]
+            }
+          {%- endfor -%}
+        {%- else -%}
+          {%- assign rotate_handles = 'gunda-keri-pickle-lasode-ka-achar-gujarati,gor-keri-pickle-jaggery-mango-achar-gujarati,chhundo-pickle-sweet-shredded-mango-achar-gujarati,mango-pickle-traditional-keri-achar-gujarati,katka-keri-pickle-homemade-gujarati-mango-achar,sweet-mango-pickle-meethi-keri-achar-homemade,chana-keri-methi-pickle-gujarati-methia-achar' | split: ',' -%}
+          {%- for handle in rotate_handles -%}
+            {%- assign rp = all_products[handle] -%}
+            {%- if rp == blank -%}{% continue %}{%- endif -%}
+            {%- unless rotate_first -%},{%- endunless -%}
+            {%- assign rotate_first = false -%}
+            {
+              "handle": {{ rp.handle | json }},
+              "name": {{ rp.title | split: '|' | first | strip | json }},
+              "badge": {{ section.settings.product_badge | json }},
+              "rating": {{ section.settings.rating_text | json }},
+              "image": {% if rp.featured_image %}{{ rp.featured_image | image_url: width: 240 | json }}{% else %}null{% endif %},
+              "url": {{ rp.url | json }},
+              "variants": [
+                {%- for rv in rp.variants -%}
+                  {%- unless forloop.first -%},{%- endunless -%}
+                  {
+                    "id": {{ rv.id }},
+                    "title": {{ rv.title | json }},
+                    "price": {{ rv.price }},
+                    "compare": {{ rv.compare_at_price | default: 0 }},
+                    "available": {{ rv.available | json }},
+                    "prefer": {% if rv.title contains '250' %}true{% else %}false{% endif %}
+                  }
+                {%- endfor -%}
+              ]
+            }
+          {%- endfor -%}
+        {%- endif -%}
+        ]
+      </script>
+      <div
+        class="dp-shop-hero__card"
+        data-dpsh-card
+        data-product-handle="{{ featured.handle }}"
+        data-rotate="{% if rotate_on %}true{% else %}false{% endif %}"
+        data-rotate-ms="{{ rotate_ms }}"
+        style="--dpsh-rotate-ms: {{ rotate_ms }}ms;"
+      >
+        <div class="dp-shop-hero__progress" data-dpsh-progress aria-hidden="true">
+          <span class="dp-shop-hero__progress-fill" data-dpsh-progress-fill></span>
+        </div>
+        <span class="dp-shop-hero__rotate-hint" data-dpsh-rotate-hint aria-hidden="true">Now showing</span>
+        <div class="dp-shop-hero__card-top">
+          {%- if featured.featured_image -%}
+            <img
+              class="dp-shop-hero__card-img"
+              src="{{ featured.featured_image | image_url: width: 240 }}"
+              alt="{{ featured.title | escape }}"
+              width="96"
+              height="96"
+              loading="eager"
+              data-dpsh-img
+            >
+          {%- endif -%}
+          <div class="dp-shop-hero__card-meta">
+            {%- if section.settings.product_badge != blank -%}
+              <span class="dp-shop-hero__card-tag" data-dpsh-badge>{{ section.settings.product_badge | escape }}</span>
+            {%- endif -%}
+            <h2 class="dp-shop-hero__card-name" data-dpsh-name>{{ section.settings.product_display_name | default: featured.title | escape }}</h2>
+            {%- if section.settings.rating_text != blank -%}
+              <div class="dp-shop-hero__card-rating" data-dpsh-rating><b>★</b> {{ section.settings.rating_text | escape }}</div>
+            {%- endif -%}
+            <div class="dp-shop-hero__card-price">
+              <span class="dp-shop-hero__price-now" data-dpsh-price>₹{{ default_variant.price | money_without_currency | remove: '.00' }}</span>
+              {%- if default_variant.compare_at_price > default_variant.price -%}
+                <span class="dp-shop-hero__price-was" data-dpsh-compare>₹{{ default_variant.compare_at_price | money_without_currency | remove: '.00' }}</span>
+                {%- assign save_amt = default_variant.compare_at_price | minus: default_variant.price | divided_by: 100 -%}
+                {%- assign save_pct = default_variant.compare_at_price | minus: default_variant.price | times: 100.0 | divided_by: default_variant.compare_at_price | round -%}
+                <span class="dp-shop-hero__save" data-dpsh-save>{{ save_pct }}% OFF · Save ₹{{ save_amt }}</span>
+              {%- endif -%}
+            </div>
+          </div>
+        </div>
+
+        <div class="dp-shop-hero__sizes" role="group" aria-label="Size" data-dpsh-sizes>
+          {%- for variant in featured.variants -%}
+            <button
+              type="button"
+              class="dp-shop-hero__size{% if variant.id == default_variant.id %} is-active{% endif %}"
+              data-dpsh-variant
+              data-id="{{ variant.id }}"
+              data-price="{{ variant.price }}"
+              data-compare="{{ variant.compare_at_price | default: 0 }}"
+              data-title="{{ variant.title | escape }}"
+              data-available="{{ variant.available }}"
+              {% unless variant.available %}disabled{% endunless %}
+            >
+              {{ variant.title }} — ₹{{ variant.price | money_without_currency | remove: '.00' }}
+            </button>
+          {%- endfor -%}
+        </div>
+
+        <div class="dp-shop-hero__qty-row">
+          <div class="dp-shop-hero__qty">
+            <button type="button" data-dpsh-qty-minus aria-label="Decrease quantity">−</button>
+            <input type="number" value="1" min="1" max="20" data-dpsh-qty aria-label="Quantity">
+            <button type="button" data-dpsh-qty-plus aria-label="Increase quantity">+</button>
+          </div>
+          <button type="button" class="dp-shop-hero__atc" data-dpsh-atc>ADD TO CART</button>
+        </div>
+
+        <script type="application/json" data-dpsh-tracker-cfg>
+          {
+            "m1": {{ m1 }},
+            "m2": {{ m2 }},
+            "m3": {{ m3 }},
+            "m4": {{ m4 }},
+            "l1": {{ l1 | json }},
+            "l2": {{ l2 | json }},
+            "l3": {{ l3 | json }},
+            "l4": {{ l4 | json }},
+            "giftOn": {{ gift_on | json }}
+          }
+        </script>
+        {%- comment -%} Temporarily override theme milestone display via data attrs on a wrapper {%- endcomment -%}
+        <div
+          class="dp-shop-hero__tracker-wrap"
+          data-m1-val="{{ m1 }}" data-m1-lbl="{{ l1 | escape }}"
+          data-m2-val="{{ m2 }}" data-m2-lbl="{{ l2 | escape }}"
+          data-m3-val="{{ m3 }}" data-m3-lbl="{{ l3 | escape }}"
+          data-m4-val="{{ m4 }}" data-m4-lbl="{{ l4 | escape }}"
+        >
+          {% render 'dp-reward-tracker', cart_total: cart_total_rupees, class: 'dp-reward--hero', gift_enabled: gift_on, m1: m1, m2: m2, m3: m3, m4: m4, l1: l1, l2: l2, l3: l3, l4: l4 %}
+        </div>
+        <div class="dp-shop-hero__dots" data-dpsh-dots aria-label="Featured products" hidden></div>
+      </div>
+    {%- endif -%}
+  </div>
+
+  {%- assign quick_products = section.blocks | where: 'type', 'quick_product' -%}
+  {%- if quick_products.size > 0 -%}
+    <div class="dp-shop-hero__quick">
+      <div class="dp-shop-hero__quick-head">
+        <h3 class="dp-shop-hero__quick-title">{{ section.settings.quick_title | default: 'Quick add · Baa ki Rasoi se' | escape }}</h3>
+        {%- if section.settings.quick_link_label != blank -%}
+          <a class="dp-shop-hero__quick-link" href="{{ section.settings.quick_link | default: '/collections/all' }}">{{ section.settings.quick_link_label | escape }}</a>
+        {%- endif -%}
+      </div>
+      <div class="dp-shop-hero__quick-rail">
+        {%- for block in quick_products -%}
+          {%- assign qp = block.settings.product -%}
+          {%- if qp == blank -%}{% continue %}{%- endif -%}
+          {%- assign qv = qp.selected_or_first_available_variant -%}
+          {%- for v in qp.variants -%}
+            {%- if v.title contains '250' -%}
+              {%- assign qv = v -%}
+              {%- break -%}
+            {%- endif -%}
+          {%- endfor -%}
+          <div class="dp-shop-hero__qcard" {{ block.shopify_attributes }}>
+            {%- if qp.featured_image -%}
+              <img src="{{ qp.featured_image | image_url: width: 120 }}" alt="{{ qp.title | escape }}" width="52" height="52" loading="lazy">
+            {%- endif -%}
+            <div class="dp-shop-hero__qcard-info">
+              <p class="dp-shop-hero__qcard-name">{{ qp.title | truncate: 28 | escape }}</p>
+              <div class="dp-shop-hero__qcard-price">₹{{ qv.price | money_without_currency | remove: '.00' }}</div>
+              <button
+                type="button"
+                class="dp-shop-hero__qadd"
+                data-dpsh-quick-add
+                data-id="{{ qv.id }}"
+              >+ ADD</button>
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
+
+  {%- if featured != blank -%}
+    <div class="dp-shop-hero__sticky" data-dpsh-sticky>
+      {% render 'dp-reward-tracker', cart_total: cart_total_rupees, class: 'dp-reward--sticky', gift_enabled: gift_on, m1: m1, m2: m2, m3: m3, m4: m4, l1: l1, l2: l2, l3: l3, l4: l4 %}
+      <div class="dp-shop-hero__sticky-row">
+        {%- if featured.featured_image -%}
+          <img class="dp-shop-hero__sticky-img" src="{{ featured.featured_image | image_url: width: 96 }}" alt="" width="44" height="44" data-dpsh-sticky-img>
+        {%- endif -%}
+        <div class="dp-shop-hero__sticky-info">
+          <div class="dp-shop-hero__sticky-name" data-dpsh-sticky-name>{{ section.settings.product_display_name | default: featured.title | escape }} · <span data-dpsh-sticky-size>{{ default_variant.title }}</span></div>
+          <div class="dp-shop-hero__sticky-price">
+            <span data-dpsh-sticky-price>₹{{ default_variant.price | money_without_currency | remove: '.00' }}</span>
+            {%- if default_variant.compare_at_price > default_variant.price -%}
+              <s data-dpsh-sticky-compare>₹{{ default_variant.compare_at_price | money_without_currency | remove: '.00' }}</s>
+            {%- endif -%}
+          </div>
+        </div>
+        <button type="button" class="dp-shop-hero__sticky-atc" data-dpsh-sticky-atc>ADD TO CART</button>
+      </div>
+    </div>
+  {%- endif -%}
+</section>
+
+<script>
+(function () {
+  var root = document.getElementById('dp-shop-hero-{{ section.id }}');
+  if (!root) return;
+  document.body.classList.add('dp-shop-hero-sticky-pad', 'dp-shop-hero-live');
+  window.__DP_SHOP_HERO_ANN__ = {
+    desktop: {{ section.settings.announcement_desktop | json }},
+    mobile: {{ section.settings.announcement_mobile | json }}
+  };
+
+  var activeId = {{ default_variant.id | default: 0 }};
+  var qtyInput = root.querySelector('[data-dpsh-qty]');
+
+  function rupees(cents) {
+    return '₹' + Math.round((cents || 0) / 100);
+  }
+
+  function setActiveVariant(btn) {
+    if (!btn) return;
+    root.querySelectorAll('[data-dpsh-variant]').forEach(function (b) { b.classList.remove('is-active'); });
+    btn.classList.add('is-active');
+    activeId = Number(btn.getAttribute('data-id'));
+    var price = Number(btn.getAttribute('data-price')) || 0;
+    var compare = Number(btn.getAttribute('data-compare')) || 0;
+    var title = btn.getAttribute('data-title') || '';
+    var priceEl = root.querySelector('[data-dpsh-price]');
+    var compareEl = root.querySelector('[data-dpsh-compare]');
+    var saveEl = root.querySelector('[data-dpsh-save]');
+    if (priceEl) priceEl.textContent = rupees(price);
+    if (compareEl) {
+      if (compare > price) {
+        compareEl.textContent = rupees(compare);
+        compareEl.style.display = '';
+      } else {
+        compareEl.style.display = 'none';
+      }
+    }
+    if (saveEl) {
+      if (compare > price) {
+        var pct = Math.round(((compare - price) / compare) * 100);
+        saveEl.textContent = pct + '% OFF · Save ' + rupees(compare - price);
+        saveEl.style.display = '';
+      } else {
+        saveEl.style.display = 'none';
+      }
+    }
+    var stickyPrice = root.querySelector('[data-dpsh-sticky-price]');
+    var stickyCompare = root.querySelector('[data-dpsh-sticky-compare]');
+    var stickySize = root.querySelector('[data-dpsh-sticky-size]');
+    if (stickyPrice) stickyPrice.textContent = rupees(price);
+    if (stickyCompare) {
+      if (compare > price) {
+        stickyCompare.textContent = rupees(compare);
+        stickyCompare.style.display = '';
+      } else if (stickyCompare) stickyCompare.style.display = 'none';
+    }
+    if (stickySize) stickySize.textContent = title;
+
+    // Sync tracker wrap attrs onto reward roots for live JS
+    var wrap = root.querySelector('.dp-shop-hero__tracker-wrap');
+    if (wrap) {
+      root.querySelectorAll('[data-dp-reward]').forEach(function (reward) {
+        ['m1', 'm2', 'm3', 'm4'].forEach(function (k) {
+          var val = wrap.getAttribute('data-' + k + '-val');
+          var lbl = wrap.getAttribute('data-' + k + '-lbl');
+          if (val) reward.setAttribute('data-' + k + '-val', val);
+          if (lbl) reward.setAttribute('data-' + k + '-lbl', lbl);
+        });
+        reward.setAttribute('data-gift-enabled', {{ gift_on | json }});
+      });
+    }
+  }
+
+  function bindVariantButtons() {
+    root.querySelectorAll('[data-dpsh-variant]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        pauseRotate(12000);
+        setActiveVariant(btn);
+      });
+    });
+  }
+  bindVariantButtons();
+
+  var minus = root.querySelector('[data-dpsh-qty-minus]');
+  var plus = root.querySelector('[data-dpsh-qty-plus]');
+  if (minus) minus.addEventListener('click', function () {
+    var v = Math.max(1, (parseInt(qtyInput.value, 10) || 1) - 1);
+    qtyInput.value = v;
+  });
+  if (plus) plus.addEventListener('click', function () {
+    var v = Math.min(20, (parseInt(qtyInput.value, 10) || 1) + 1);
+    qtyInput.value = v;
+  });
+
+  function updateCartCount() {
+    return fetch('/cart.js', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (cart) {
+        document.querySelectorAll(
+          '.cartCount, .count.cartCount, [data-cart-count], .js-cart-count, .header__cart-count'
+        ).forEach(function (el) {
+          el.textContent = cart.item_count;
+        });
+        return cart;
+      })
+      .catch(function () {});
+  }
+
+  function openSidebarCart() {
+    var cosmeticsCart = document.getElementById('js_cart_popup');
+    var mask = document.querySelector('.mask-overlay');
+
+    var openDrawer = function () {
+      updateCartCount();
+      if (typeof jQuery !== 'undefined') {
+        jQuery(document).trigger('ajax:addToCart');
+        jQuery('body').trigger('update:miniCart');
+        var $trigger = jQuery('.push_side[data-id="#js_cart_popup"]');
+        if ($trigger.length) {
+          $trigger.trigger('click');
+          return;
+        }
+      }
+      if (cosmeticsCart) {
+        cosmeticsCart.classList.add('act_opened');
+        document.documentElement.classList.add('hside_opened', 'pside_opened');
+        document.body.classList.add('js_cart_popup_open');
+        if (mask) mask.classList.add('mask_opened');
+      }
+    };
+
+    if (!cosmeticsCart) {
+      openDrawer();
+      return Promise.resolve();
+    }
+
+    return fetch('/?sections=minicart')
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+      .then(function (json) {
+        if (!json || !json.minicart) return;
+        var parser = new DOMParser();
+        var doc = parser.parseFromString(json.minicart, 'text/html');
+        var newSection = doc.querySelector('[id^="shopify-section"], .shopify-section');
+        var oldSection = cosmeticsCart.querySelector('[id^="shopify-section"]');
+        if (newSection && oldSection) {
+          oldSection.innerHTML = newSection.innerHTML;
+        } else if (newSection) {
+          cosmeticsCart.innerHTML = newSection.outerHTML;
+        }
+      })
+      .catch(function () {})
+      .then(function () {
+        openDrawer();
+        if (window.DPGift && DPGift.schedule) DPGift.schedule();
+      });
+  }
+
+  function addToCart(id, qty) {
+    qty = qty || 1;
+    return fetch('/cart/add.js', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ id: id, quantity: qty })
+    }).then(function (r) {
+      if (!r.ok) return r.json().then(function (e) { throw e; });
+      return r.json();
+    }).then(function (data) {
+      document.dispatchEvent(new CustomEvent('dp:cart:changed', { detail: data }));
+      document.dispatchEvent(new CustomEvent('cart:updated', { detail: data }));
+      try { sessionStorage.setItem('just_added_to_cart', 'true'); } catch (e) {}
+      if (window.DPGift && DPGift.schedule) DPGift.schedule();
+      return openSidebarCart().then(function () { return data; });
+    });
+  }
+
+  function wireAtc(btn) {
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      if (typeof pauseRotate === 'function') pauseRotate(15000);
+      var qty = parseInt(qtyInput && qtyInput.value, 10) || 1;
+      btn.disabled = true;
+      var label = btn.textContent;
+      btn.textContent = 'ADDING…';
+      addToCart(activeId, qty).then(function () {
+        btn.textContent = 'ADDED ✓';
+        setTimeout(function () { btn.textContent = label; btn.disabled = false; }, 900);
+      }).catch(function () {
+        btn.textContent = 'TRY AGAIN';
+        setTimeout(function () { btn.textContent = label; btn.disabled = false; }, 1200);
+      });
+    });
+  }
+
+  wireAtc(root.querySelector('[data-dpsh-atc]'));
+  wireAtc(root.querySelector('[data-dpsh-sticky-atc]'));
+
+  root.querySelectorAll('[data-dpsh-quick-add]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = Number(btn.getAttribute('data-id'));
+      if (!id) return;
+      btn.disabled = true;
+      var t = btn.textContent;
+      btn.textContent = '…';
+      addToCart(id, 1).then(function () {
+        btn.textContent = 'ADDED';
+        setTimeout(function () { btn.textContent = t; btn.disabled = false; }, 900);
+      }).catch(function () {
+        btn.textContent = 'ERR';
+        setTimeout(function () { btn.textContent = t; btn.disabled = false; }, 1200);
+      });
+    });
+  });
+
+  // Countdown
+  var cd = root.querySelector('[data-dpsh-countdown]');
+  if (cd) {
+    var ends = cd.getAttribute('data-ends');
+    function tick() {
+      var end = ends ? new Date(ends).getTime() : 0;
+      if (!end) return;
+      var now = Date.now();
+      var diff = Math.max(0, end - now);
+      var d = Math.floor(diff / 86400000);
+      var h = Math.floor((diff % 86400000) / 3600000);
+      var m = Math.floor((diff % 3600000) / 60000);
+      var s = Math.floor((diff % 60000) / 1000);
+      var pad = function (n) { return n < 10 ? '0' + n : String(n); };
+      var dEl = cd.querySelector('[data-d]');
+      var hEl = cd.querySelector('[data-h]');
+      var mEl = cd.querySelector('[data-m]');
+      var sEl = cd.querySelector('[data-s]');
+      if (dEl) dEl.textContent = pad(d);
+      if (hEl) hEl.textContent = pad(h);
+      if (mEl) mEl.textContent = pad(m);
+      if (sEl) sEl.textContent = pad(s);
+    }
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  // Apply section milestone overrides onto reward nodes
+  var wrap = root.querySelector('.dp-shop-hero__tracker-wrap');
+  if (wrap) {
+    root.querySelectorAll('[data-dp-reward]').forEach(function (reward) {
+      ['m1', 'm2', 'm3', 'm4'].forEach(function (k) {
+        var val = wrap.getAttribute('data-' + k + '-val');
+        var lbl = wrap.getAttribute('data-' + k + '-lbl');
+        if (val) reward.setAttribute('data-' + k + '-val', val);
+        if (lbl) reward.setAttribute('data-' + k + '-lbl', lbl);
+      });
+      reward.setAttribute('data-gift-enabled', {{ gift_on | json }});
+    });
+  }
+
+  /* ── Auto-rotate featured product card through all pickles ── */
+  var card = root.querySelector('[data-dpsh-card]');
+  var rotateJson = root.querySelector('[data-dpsh-rotate]');
+  var rotateProducts = [];
+  var rotateIdx = 0;
+  var rotateTimer = null;
+  var rotatePausedUntil = 0;
+  var rotateMs = 10000;
+  try {
+    if (rotateJson) rotateProducts = JSON.parse(rotateJson.textContent || '[]') || [];
+  } catch (e) { rotateProducts = []; }
+  if (card) rotateMs = Number(card.getAttribute('data-rotate-ms')) || 10000;
+
+  function restartProgress() {
+    if (!card || card.getAttribute('data-rotate') !== 'true') return;
+    var fill = root.querySelector('[data-dpsh-progress-fill]');
+    var bar = root.querySelector('[data-dpsh-progress]');
+    if (!fill || !bar) return;
+    bar.hidden = false;
+    card.style.setProperty('--dpsh-rotate-ms', rotateMs + 'ms');
+    fill.classList.remove('is-running');
+    void fill.offsetWidth;
+    if (Date.now() < rotatePausedUntil) {
+      fill.style.width = '0%';
+      return;
+    }
+    fill.style.width = '';
+    fill.classList.add('is-running');
+  }
+
+  function pauseProgress() {
+    var fill = root.querySelector('[data-dpsh-progress-fill]');
+    if (!fill) return;
+    fill.classList.remove('is-running');
+    fill.style.width = '0%';
+  }
+
+  function preferVariant(product) {
+    var list = (product && product.variants) || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].prefer && list[i].available !== false) return list[i];
+    }
+    for (var j = 0; j < list.length; j++) {
+      if (list[j].prefer) return list[j];
+    }
+    return list[0] || null;
+  }
+
+  function updateDots() {
+    var dotsWrap = root.querySelector('[data-dpsh-dots]');
+    if (!dotsWrap || rotateProducts.length < 2) return;
+    dotsWrap.hidden = false;
+    if (!dotsWrap.childElementCount) {
+      rotateProducts.forEach(function (_, i) {
+        var dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'dp-shop-hero__dot' + (i === rotateIdx ? ' is-active' : '');
+        dot.setAttribute('aria-label', 'Show product ' + (i + 1));
+        dot.addEventListener('click', function () {
+          pauseRotate(12000);
+          rotateIdx = i;
+          renderProduct(rotateProducts[rotateIdx], true);
+          updateDots();
+        });
+        dotsWrap.appendChild(dot);
+      });
+    } else {
+      Array.prototype.forEach.call(dotsWrap.children, function (dot, i) {
+        dot.classList.toggle('is-active', i === rotateIdx);
+      });
+    }
+  }
+
+  function applyProductData(product) {
+    card.setAttribute('data-product-handle', product.handle || '');
+    var hint = root.querySelector('[data-dpsh-rotate-hint]');
+    if (hint) hint.textContent = 'Now: ' + (product.name || 'Pickle');
+
+    var img = root.querySelector('[data-dpsh-img]');
+    if (img && product.image) {
+      // Preload then swap to avoid image pop flash
+      var pre = new Image();
+      pre.src = product.image;
+      img.src = product.image;
+      img.alt = product.name || '';
+    }
+    var nameEl = root.querySelector('[data-dpsh-name]');
+    if (nameEl) nameEl.textContent = product.name || '';
+    var badgeEl = root.querySelector('[data-dpsh-badge]');
+    if (badgeEl && product.badge) badgeEl.textContent = product.badge;
+    var ratingEl = root.querySelector('[data-dpsh-rating]');
+    if (ratingEl && product.rating) ratingEl.innerHTML = '<b>★</b> ' + product.rating;
+
+    var sizes = root.querySelector('[data-dpsh-sizes]');
+    if (sizes) {
+      sizes.innerHTML = '';
+      (product.variants || []).forEach(function (v) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dp-shop-hero__size';
+        btn.setAttribute('data-dpsh-variant', '');
+        btn.setAttribute('data-id', String(v.id));
+        btn.setAttribute('data-price', String(v.price));
+        btn.setAttribute('data-compare', String(v.compare || 0));
+        btn.setAttribute('data-title', v.title || '');
+        btn.setAttribute('data-available', String(v.available !== false));
+        if (v.available === false) btn.disabled = true;
+        btn.textContent = (v.title || '') + ' — ' + rupees(v.price);
+        sizes.appendChild(btn);
+      });
+      bindVariantButtons();
+    }
+
+    var preferred = preferVariant(product);
+    if (preferred) {
+      var match = root.querySelector('[data-dpsh-variant][data-id="' + preferred.id + '"]');
+      if (match) setActiveVariant(match);
+    }
+
+    var stickyImg = root.querySelector('[data-dpsh-sticky-img]');
+    if (stickyImg && product.image) stickyImg.src = product.image;
+    var stickyName = root.querySelector('[data-dpsh-sticky-name]');
+    if (stickyName) {
+      stickyName.innerHTML = (product.name || '') + ' · <span data-dpsh-sticky-size>' + ((preferred && preferred.title) || '') + '</span>';
+    }
+    updateDots();
+  }
+
+  function renderProduct(product, instant) {
+    if (!product || !card || card._dpshBusy) return;
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (instant || reduced) {
+      card.classList.remove('is-fade-out', 'is-prep-in', 'is-fade-in');
+      applyProductData(product);
+      restartProgress();
+      return;
+    }
+
+    card._dpshBusy = true;
+    card.classList.remove('is-fade-in', 'is-prep-in');
+    card.classList.add('is-fade-out');
+
+    window.setTimeout(function () {
+      // Still invisible — swap content, then slide in from the right once
+      applyProductData(product);
+      card.classList.add('is-prep-in');
+      card.classList.remove('is-fade-out');
+      void card.offsetWidth;
+      card.classList.remove('is-prep-in');
+      card.classList.add('is-fade-in');
+      restartProgress();
+      window.setTimeout(function () {
+        card.classList.remove('is-fade-in');
+        card._dpshBusy = false;
+      }, 480);
+    }, 340);
+  }
+
+  function pauseRotate(ms) {
+    rotatePausedUntil = Date.now() + (ms || 10000);
+    pauseProgress();
+    clearInterval(rotateTimer);
+    // Resume after pause with a fresh 10s progress cycle
+    window.setTimeout(function () {
+      if (Date.now() < rotatePausedUntil) return;
+      restartProgress();
+      clearInterval(rotateTimer);
+      rotateTimer = setInterval(nextRotate, rotateMs);
+    }, (ms || 10000) + 50);
+  }
+
+  function nextRotate() {
+    if (!rotateProducts.length || !card) return;
+    if (Date.now() < rotatePausedUntil) {
+      pauseProgress();
+      return;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    rotateIdx = (rotateIdx + 1) % rotateProducts.length;
+    var next = rotateProducts[rotateIdx];
+    // Preload next image before fade so it appears cleanly
+    if (next && next.image) {
+      var warm = new Image();
+      warm.src = next.image;
+      if (warm.decode) {
+        warm.decode().catch(function () {}).then(function () {
+          renderProduct(next, false);
+        });
+        return;
+      }
+    }
+    renderProduct(next, false);
+  }
+
+  function startRotate() {
+    if (!card || card.getAttribute('data-rotate') !== 'true') return;
+    if (rotateProducts.length < 2) return;
+    // Start on featured handle if present
+    var startHandle = card.getAttribute('data-product-handle');
+    for (var i = 0; i < rotateProducts.length; i++) {
+      if (rotateProducts[i].handle === startHandle) { rotateIdx = i; break; }
+    }
+    updateDots();
+    restartProgress();
+    clearInterval(rotateTimer);
+    rotateTimer = setInterval(nextRotate, rotateMs);
+  }
+
+  if (card) {
+    card.addEventListener('mouseenter', function () { pauseRotate(10000); });
+    card.addEventListener('focusin', function () { pauseRotate(10000); });
+    card.addEventListener('touchstart', function () { pauseRotate(10000); }, { passive: true });
+  }
+  startRotate();
+})();
+</script>
+
+{% schema %}
+{
+  "name": "DP Shop Hero",
+  "tag": "section",
+  "class": "dp-shop-hero-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Hero content"
+    },
+    {
+      "type": "image_picker",
+      "id": "bg_image",
+      "label": "Background image",
+      "info": "Dark festive table / diyas / marigolds works best"
+    },
+    {
+      "type": "text",
+      "id": "badge",
+      "label": "Sale badge",
+      "default": "BLACK FRIDAY SALE · UP TO 26% OFF"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Baa ka Asli Achaar, Ab 26% Off!"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Sun-dried in Saurashtra · Clay barni · Zero preservatives."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_countdown",
+      "label": "Show countdown",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "auto_festival_countdown",
+      "label": "Auto set end date from next festival",
+      "default": true,
+      "info": "Uses next Indian festival (Diwali, Holi, Navratri, New Year, etc.) and updates the sale badge. Manual ISO date is ignored while this is on."
+    },
+    {
+      "type": "text",
+      "id": "countdown_label",
+      "label": "Countdown label",
+      "default": "SALE ENDS IN"
+    },
+    {
+      "type": "text",
+      "id": "countdown_end",
+      "label": "Countdown end (ISO, manual)",
+      "default": "2026-12-31T23:59:59+05:30",
+      "info": "Used only when Auto festival is off. Example: 2026-12-31T23:59:59+05:30"
+    },
+    {
+      "type": "text",
+      "id": "cta1_label",
+      "label": "Primary CTA label",
+      "default": "SHOP ALL 7 PICKLES"
+    },
+    {
+      "type": "url",
+      "id": "cta1_link",
+      "label": "Primary CTA link"
+    },
+    {
+      "type": "text",
+      "id": "cta2_label",
+      "label": "Secondary CTA label",
+      "default": "COMBO: ANY 2 + FREE SHIP"
+    },
+    {
+      "type": "url",
+      "id": "cta2_link",
+      "label": "Secondary CTA link"
+    },
+    {
+      "type": "text",
+      "id": "trust_1",
+      "label": "Trust 1",
+      "default": "10,000+ families"
+    },
+    {
+      "type": "text",
+      "id": "trust_2",
+      "label": "Trust 2",
+      "default": "Since 1980"
+    },
+    {
+      "type": "text",
+      "id": "trust_3",
+      "label": "Trust 3",
+      "default": "FSSAI registered"
+    },
+    {
+      "type": "text",
+      "id": "trust_4",
+      "label": "Trust 4",
+      "default": "Ships across India"
+    },
+    {
+      "type": "header",
+      "content": "Featured product card"
+    },
+    {
+      "type": "product",
+      "id": "featured_product",
+      "label": "Featured product"
+    },
+    {
+      "type": "text",
+      "id": "product_display_name",
+      "label": "Display name",
+      "default": "Gunda Keri Pickle"
+    },
+    {
+      "type": "text",
+      "id": "product_badge",
+      "label": "Product badge",
+      "default": "BESTSELLER"
+    },
+    {
+      "type": "text",
+      "id": "rating_text",
+      "label": "Rating text",
+      "default": "4.59 · 1,200+ reviews"
+    },
+    {
+      "type": "checkbox",
+      "id": "auto_rotate_products",
+      "label": "Auto-rotate featured product card",
+      "default": true,
+      "info": "Cycles through all pickles one by one on the right-side card."
+    },
+    {
+      "type": "range",
+      "id": "rotate_seconds",
+      "label": "Seconds per product",
+      "min": 5,
+      "max": 15,
+      "step": 1,
+      "default": 10,
+      "unit": "s"
+    },
+    {
+      "type": "collection",
+      "id": "rotate_collection",
+      "label": "Rotate collection (optional)",
+      "info": "Leave empty to use all 7 pickles automatically."
+    },
+    {
+      "type": "header",
+      "content": "Free gift offer (hero)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_gift_offer",
+      "label": "Show gift offer in hero",
+      "default": true,
+      "info": "Theme setting “Enable free gift offer” is the master switch for cart auto-gifts. Turn both off after the sale."
+    },
+    {
+      "type": "product",
+      "id": "gift_product",
+      "label": "Gift product (reference)",
+      "info": "Also select the same product under Theme settings → Free gift offer so cart JS can read its variant ID."
+    },
+    {
+      "type": "text",
+      "id": "gift_offer_box_text",
+      "label": "Gift offer box text",
+      "default": "₹1,800+ = 1 FREE 100 g pickle · ₹3,000+ = 2 FREE"
+    },
+    {
+      "type": "text",
+      "id": "announcement_desktop",
+      "label": "Announcement (desktop)",
+      "default": "FREE shipping ₹599+ · 10% OFF ₹749+ · 1 FREE 100 g pickle on ₹1,800+ · 2 FREE on ₹3,000+"
+    },
+    {
+      "type": "text",
+      "id": "announcement_mobile",
+      "label": "Announcement (mobile)",
+      "default": "FREE pickle on ₹1,800+ · 2 FREE on ₹3,000+"
+    },
+    {
+      "type": "number",
+      "id": "m1_val",
+      "label": "Milestone 1 ₹",
+      "default": 599
+    },
+    {
+      "type": "text",
+      "id": "m1_lbl",
+      "label": "Milestone 1 label",
+      "default": "FREE ship"
+    },
+    {
+      "type": "number",
+      "id": "m2_val",
+      "label": "Milestone 2 ₹",
+      "default": 749
+    },
+    {
+      "type": "text",
+      "id": "m2_lbl",
+      "label": "Milestone 2 label",
+      "default": "10% OFF"
+    },
+    {
+      "type": "number",
+      "id": "m3_val",
+      "label": "Milestone 3 ₹ (1 FREE)",
+      "default": 1800
+    },
+    {
+      "type": "text",
+      "id": "m3_lbl",
+      "label": "Milestone 3 label",
+      "default": "1 FREE 100 g"
+    },
+    {
+      "type": "number",
+      "id": "m4_val",
+      "label": "Milestone 4 ₹ (2 FREE)",
+      "default": 3000
+    },
+    {
+      "type": "text",
+      "id": "m4_lbl",
+      "label": "Milestone 4 label",
+      "default": "2 FREE 100 g"
+    },
+    {
+      "type": "header",
+      "content": "Quick add strip"
+    },
+    {
+      "type": "text",
+      "id": "quick_title",
+      "label": "Quick add title",
+      "default": "Quick add · Baa ki Rasoi se"
+    },
+    {
+      "type": "text",
+      "id": "quick_link_label",
+      "label": "View all label",
+      "default": "View all"
+    },
+    {
+      "type": "url",
+      "id": "quick_link",
+      "label": "View all link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "quick_product",
+      "name": "Quick-add product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "DP Shop Hero",
+      "blocks": [
+        { "type": "quick_product" },
+        { "type": "quick_product" },
+        { "type": "quick_product" },
+        { "type": "quick_product" }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -28,6 +28,8 @@
       assign dp_festival_found = true
       assign dp_festival_name = f_name
       assign dp_festival_label = f_name | append: ' Sale'
+      assign dp_festival_date = f_date
+      assign dp_festival_ends_iso = f_date | append: 'T23:59:59+05:30'
       assign date_bits = f_date | split: '-'
       assign dp_festival_y = date_bits[0]
       assign dp_festival_m = date_bits[1] | plus: 0
