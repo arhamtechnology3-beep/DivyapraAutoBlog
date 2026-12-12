@@ -163,7 +163,11 @@ Homepage `product-countdown-banner` (`9db669ec…`) showed literal **Timeout** o
 - Section Liquid skips the countdown column when the end date is already past
 - JS skips init / hides the column for past dates; `timeout` option cleared; CSS hides `.timeout` as a fallback
 
+### Shop hero SALE ENDS IN stuck at 00 (12 Dec 2026)
+
+`sections/dp-shop-hero.liquid` used a hard-coded Black Friday end (`2026-12-01`). After that date the timer painted `00`. Wired the same `auto_festival_countdown` + `dp-next-festival` so the hero end date and badge auto-roll (live: New Year → `2026-12-31T23:59:59+05:30`).
+
 ---
 
-*Last Updated: October 28, 2026*
+*Last Updated: December 12, 2026*
 
