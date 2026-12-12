@@ -170,4 +170,3 @@ Homepage `product-countdown-banner` (`9db669ec…`) showed literal **Timeout** o
 ---
 
 *Last Updated: December 12, 2026*
-
