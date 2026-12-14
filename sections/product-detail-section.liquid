@@ -1492,8 +1492,18 @@ body.fd-lightbox-active {
       }
 
       if (cosmeticsCart) {
-        cosmeticsCart.classList.add('act_opened');
-        document.body.classList.add('pside_opened', 'js_cart_popup_open');
+        // Open via theme drawer API so mask + close handlers stay in sync
+        if (window.themeMinicartDrawer && typeof window.themeMinicartDrawer.open === 'function') {
+          window.themeMinicartDrawer.open();
+        } else {
+          var mask = document.querySelector('.mask-overlay');
+          var trigger = document.querySelector('.push_side[data-id="#js_cart_popup"]');
+          cosmeticsCart.classList.add('act_opened');
+          document.documentElement.classList.add('hside_opened', 'pside_opened');
+          document.body.classList.add('js_cart_popup_open');
+          if (mask) mask.classList.add('mask_opened');
+          if (trigger) trigger.classList.add('act_current');
+        }
       }
 
       btn.textContent      = '{{ section.settings.added_text }}';

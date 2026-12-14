@@ -232,8 +232,15 @@ var AloReference = (function Alo($){
           $(this).removeClass(classes);
       });
       $(document).on('click', '.mask_opened', function(){
+          // Always dismiss side drawers with the mask. A previous half-open
+          // path (ATC) could leave #js_cart_popup open after only removing
+          // mask_opened, so clear drawer state here too.
           $(this).removeClass('mask_opened');
           $html.trigger('maskOverlayOff');
+          $html.removeClass('hside_opened pside_opened open_menu open_show open_sidebar');
+          $('.hero_canvas.act_opened').removeClass('act_opened');
+          $('.push_side.act_current').removeClass('act_current');
+          $body.removeClass('js_cart_popup_open pside_opened');
       });
   }();
   Alothemes.popupControl = function () {
@@ -1766,10 +1773,20 @@ var AloReference = (function Alo($){
                       if (!$id.length) return;
                       e.preventDefault();
                       $html.trigger('popupOff');
+                      // Capture before closeMenu() strips act_current (toggle close vs reopen)
+                      var wasActive = _this.hasClass(classActive);
                       closeMenu();
-                      if (!_this.hasClass(classActive)) { openMenu(_this, _id, $id) }
+                      if (!wasActive) { openMenu(_this, _id, $id) }
                   });
                   $(document).on("click touchstart", ".mask-overlay, .act_opened .close_popup_ajax", function (e) {
+                      closeMenu();
+                      $html.trigger('maskOverlayOff');
+                  });
+                  // Backup: outside click closes a half-open cart (opened without mask_opened)
+                  $(document).on('click', function (e) {
+                      var $cart = $('#js_cart_popup.act_opened');
+                      if (!$cart.length) return;
+                      if ($(e.target).closest('#js_cart_popup, .push_side, .mask-overlay, .mfp-wrap, .mfp-bg, .smart-id-modal, .smart-id-modal-overlay').length) return;
                       closeMenu();
                       $html.trigger('maskOverlayOff');
                   });
@@ -1779,6 +1796,7 @@ var AloReference = (function Alo($){
                       $html.addClass('pside_opened');
                       $id.addClass('act_opened');
                       mask.addClass('mask_opened');
+                      $body.addClass('js_cart_popup_open');
                   }
                   function closeMenu() {
                       $('.push_side.act_current').removeClass(classActive);
@@ -1787,7 +1805,30 @@ var AloReference = (function Alo($){
                       $html.removeClass('open_menu');
                       $('.hero_canvas.act_opened').removeClass('act_opened');
                       mask.removeClass('mask_opened');
+                      $body.removeClass('js_cart_popup_open pside_opened');
                   }
+                  // Shared API for ATC / section scripts that inject minicart HTML
+                  window.themeMinicartDrawer = {
+                      open: function () {
+                          var $id = $('#js_cart_popup');
+                          if (!$id.length) return;
+                          var $trigger = $('.push_side[data-id="#js_cart_popup"]').first();
+                          $html.trigger('popupOff');
+                          closeMenu();
+                          if ($trigger.length) {
+                              openMenu($trigger, '#js_cart_popup', $id);
+                          } else {
+                              $html.addClass('hside_opened pside_opened');
+                              $id.addClass('act_opened');
+                              mask.addClass('mask_opened');
+                              $body.addClass('js_cart_popup_open');
+                          }
+                      },
+                      close: function () {
+                          closeMenu();
+                          $html.trigger('maskOverlayOff');
+                      }
+                  };
               },
               searchAjax: function () {
                   if ($body.hasClass('js_search_false')) return;

@@ -1170,9 +1170,18 @@ window.Shopify.money_format = window.Shopify.money_format || {{ shop.money_forma
     // Update cart count in header
     updateCartCount();
 
-    // Open the drawer
-    cosmeticsCart.classList.add('act_opened');
-    document.body.classList.add('js_cart_popup_open');
+    // Open via theme drawer API so overlay/X close works after ATC
+    if (window.themeMinicartDrawer && typeof window.themeMinicartDrawer.open === 'function') {
+      window.themeMinicartDrawer.open();
+    } else {
+      var mask = document.querySelector('.mask-overlay');
+      var trigger = document.querySelector('.push_side[data-id="#js_cart_popup"]');
+      cosmeticsCart.classList.add('act_opened');
+      document.documentElement.classList.add('hside_opened', 'pside_opened');
+      document.body.classList.add('js_cart_popup_open');
+      if (mask) mask.classList.add('mask_opened');
+      if (trigger) trigger.classList.add('act_current');
+    }
   }
 
   // ─── Update cart item count in header ────────────────────────────────────
@@ -1212,8 +1221,17 @@ window.Shopify.money_format = window.Shopify.money_format || {{ shop.money_forma
         .catch(function() {})
         .finally(function() {
           updateCartCount();
-          cosmeticsCart.classList.add('act_opened');
-          document.body.classList.add('js_cart_popup_open');
+          if (window.themeMinicartDrawer && typeof window.themeMinicartDrawer.open === 'function') {
+            window.themeMinicartDrawer.open();
+          } else {
+            var mask = document.querySelector('.mask-overlay');
+            var trigger = document.querySelector('.push_side[data-id="#js_cart_popup"]');
+            cosmeticsCart.classList.add('act_opened');
+            document.documentElement.classList.add('hside_opened', 'pside_opened');
+            document.body.classList.add('js_cart_popup_open');
+            if (mask) mask.classList.add('mask_opened');
+            if (trigger) trigger.classList.add('act_current');
+          }
         });
       return;
     }
