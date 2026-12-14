@@ -123,4 +123,50 @@ Fact rules respected: peanut oil for Gor Keri/mango; sugar (not jaggery) for Mee
 
 ---
 
-*Last Updated: October 27, 2026*
+## 🪔 Homepage Diwali Hero Restore (28 Oct 2026)
+
+Pushing `layout/theme.liquid` for GSC first-wave SEO overwrote the live-only Diwali include. Assets (`snippets/dp-diwali.liquid`, `assets/dp-diwali.css`, jar PNGs) were still on theme `#161791869142` but not rendered.
+
+**Restore (homepage only):**
+- `<head>`: `{{ 'dp-diwali.css' | asset_url | stylesheet_tag }}` when `template.name == 'index'`
+- After `</header>`: `{% render 'dp-diwali' %}` when `template.name == 'index'`
+- Snippet JS inserts the hanging-jar hero before the default slideshow and hides it
+
+**Backup:** theme duplicate `Backup before hero restore 28 Oct 2026` (`#189471064278`).
+
+**Live verified 28 Oct 2026:** Happy Diwali hero + hanging jars on `divyaprabhafoods.com`; collection/product SEO titles still intact.
+
+---
+
+## 🖼️ Image Grid Feature Tiles Fix (28 Oct 2026)
+
+Homepage Images-grid section (Traditional Recipes / 100% Natural / Freshly Packed) showed blank white tiles with emoji titles only.
+
+**Cause:** Live `snippets/image-item.liquid` deferred backgrounds to `data-dp-bg` and only set inline `background-image` in theme `design_mode`. No storefront JS applied `data-dp-bg`, so images never painted (timeout / blank).
+
+**Fix:**
+1. Always emit inline `background-image: url(...)` via `image_url: width: 1200`.
+2. Also render a real `<img class="dp-tile-img">` with `object-fit: cover` so photos paint even if CSS backgrounds fail.
+3. Tile fallback `bg_color` set to `#2a1810` (was transparent) in `templates/index.json`.
+
+Pushed to live theme `#161791869142`.
+
+---
+
+## ⏱️ Festival Countdown Auto-Date + "Timeout" Fix (28 Oct 2026)
+
+Homepage `product-countdown-banner` (`9db669ec…`) showed literal **Timeout** on the right because the end date was **2026-07-15** (already past). The theme countdown plugin replaces the timer with `products.countdown.timeout` when expired.
+
+**Fix:**
+- **Auto festival dates** via `snippets/dp-next-festival.liquid` (Diwali, Holi, Navratri, Independence Day, Makar Sankranti, Republic Day, New Year through 2031). Section setting `auto_festival_countdown` (default on) sets the countdown end to the next festival and subtitle to `{Festival} Sale`.
+- Demo copy "Spring Sale / Feeder Brushes" → pickle combo offer
+- Section Liquid skips the countdown column when the end date is already past
+- JS skips init / hides the column for past dates; `timeout` option cleared; CSS hides `.timeout` as a fallback
+
+### Shop hero SALE ENDS IN stuck at 00 (12 Dec 2026)
+
+`sections/dp-shop-hero.liquid` used a hard-coded Black Friday end (`2026-12-01`). After that date the timer painted `00`. Wired the same `auto_festival_countdown` + `dp-next-festival` so the hero end date and badge auto-roll (live: New Year → `2026-12-31T23:59:59+05:30`).
+
+---
+
+*Last Updated: December 12, 2026*
