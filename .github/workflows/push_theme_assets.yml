@@ -1,0 +1,31 @@
+name: Push Theme Assets to Live
+
+on:
+  workflow_dispatch:
+    inputs:
+      assets:
+        description: "Comma-separated theme asset keys (blank = cart drawer fix defaults)"
+        required: false
+        default: ""
+        type: string
+
+concurrency:
+  group: push-theme-assets-live
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Push assets to live main theme
+        env:
+          SHOPIFY_ACCESS_TOKEN: ${{ secrets.SHOPIFY_ACCESS_TOKEN }}
+          SHOPIFY_SHOP_URL: "https://divyaprabhafoods.myshopify.com"
+          SHOPIFY_THEME_ID: "161791869142"
+          THEME_ASSETS: ${{ github.event.inputs.assets }}
+        run: python3 scratch/push_theme_assets.py
